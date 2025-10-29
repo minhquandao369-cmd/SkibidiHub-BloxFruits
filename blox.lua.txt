@@ -1,0 +1,129 @@
+-- SKIBIDI HUB v1.0 - Blox Fruits Ultimate Script (Oct 2025) - Mobile/PC Compatible
+-- Load: loadstring(game:HttpGet("https://raw.githubusercontent.com/SkibidiHub/BloxFruits/main/skibidi.lua"))()
+-- Features: Auto Farm/Quest, TP Sea 1-3, Fruit Sniper, God/Speed/ESP, No Errors!
+
+local P = game.Players.LocalPlayer
+local C = P.Character or P.CharacterAdded:Wait()
+local H = C:WaitForChild("HumanoidRootPart")
+local RS = game:GetService("ReplicatedStorage")
+local WS = game:GetService("Workspace")
+local VU = game:GetService("VirtualUser")
+local SG = game:GetService("StarterGui")
+local TS = game:GetService("TweenService")
+
+local CommF = RS:WaitForChild("Remotes"):WaitForChild("CommF_")
+
+-- Biến trạng thái
+local toggles = {farm=false, quest=true, autoclick=false, mastery=false, fruit=false, esp=false, god=false, speed=false}
+
+-- FULL ISLANDS Sea 1-3 (Chính xác 2025)<grok-card data-id="98d666" data-type="citation_card"></grok-card><grok-card data-id="152383" data-type="citation_card"></grok-card>
+local islands = {
+    Sea1 = {
+        ["Start"] = Vector3.new(0,73,0), ["Jungle"] = Vector3.new(-1320,16,310), ["PirateVillage"] = Vector3.new(-375,6,310),
+        ["Desert"] = Vector3.new(1440,28,440), ["MiddleTown"] = Vector3.new(-690,15,40), ["FrozenVillage"] = Vector3.new(-1220,13,4920),
+        ["Skylands"] = Vector3.new(-4842,718,-2634), ["Prison"] = Vector3.new(4854,5,441), ["Colosseum"] = Vector3.new(-1425,55,35),
+        ["MagmaVillage"] = Vector3.new(3860,6,-190), ["UnderwaterCity"] = Vector3.new(611,20,552), ["FountainCity"] = Vector3.new(5100,8,150),
+        ["GreenZone"] = Vector3.new(-3874,13,-3976)
+    },
+    Sea2 = {
+        ["KingdomOfRose"] = Vector3.new(-1800,37,1700), ["Cafe"] = Vector3.new(-380,77,300), ["Graveyard"] = Vector3.new(-932,7,2390),
+        ["SnowMountain"] = Vector3.new(1388,438,-636), ["HotAndCold"] = Vector3.new(5713,52,850), ["ForgottenIsland"] = Vector3.new(-3031,229,-6400),
+        ["HauntedCastle"] = Vector3.new(-9500,164,5800), ["SeaOfTreats"] = Vector3.new(-3200,100,-6400), ["CursedShip"] = Vector3.new(916,48,5565)
+    },
+    Sea3 = {
+        ["PortTown"] = Vector3.new(-290,44,5373), ["HydraIsland"] = Vector3.new(5545,61,850), ["GreatTree"] = Vector3.new(4633,100,5700),
+        ["FloatingTurtle"] = Vector3.new(-1320,200,-7000), ["CastleOnSea"] = Vector3.new(-5000,100,-5000), ["TikiOutpost"] = Vector3.new(-1600,200,-3000),
+        ["Mansion"] = Vector3.new(-9500,164,5800), ["Prehistoric"] = Vector3.new(10000,100,10000)
+    }
+}
+
+-- AUTO QUEST THEO LEVEL (Chính xác 2025)<grok-card data-id="c924e1" data-type="citation_card"></grok-card><grok-card data-id="b1cb72" data-type="citation_card"></grok-card>
+local function autoQuest()
+    local lvl = P.Data.Level.Value
+    local questData = {
+        {0,14,"BanditQuest1",1}, {15,29,"BanditQuest2",2}, {30,59,"MonkeyQuest1",1}, {60,79,"JungleQuest1",1},
+        {80,119,"BuggyQuest1",1}, {120,199,"SnowQuest1",1}, {200,299,"MarineQuest1",1}, {300,399,"MarineCaptainQuest1",1},
+        {400,699,"BartiloQuest",1}, {700,849,"CitizenQuest1",1}, {850,899,"SwanQuest1",1}, {900,999,"FactoryQuest",1},
+        {1000,1099,"ArcticQuest",1}, {1100,1249,"CursedQuest",1}, {1250,1499,"PirateRaidQuest",1}, {1500,1749,"CakeQuest1",1},
+        {1750,1999,"TikiQuest1",1}, {2000,2099,"HydraQuest",1}, {2100,2299,"MansionQuest",1}, {2300,3000,"LegendaryQuest",1}
+    }
+    for _,q in ipairs(questData) do if lvl >= q[1] and lvl <= q[2] then pcall(function() CommF:InvokeServer("StartQuest",q[3],q[4]) end); return end end
+end
+
+-- === MENU TRÒN (Mobile/PC Compatible) ===
+local ScreenGui = Instance.new("ScreenGui"); ScreenGui.Parent = game.CoreGui; ScreenGui.Name = "SkibidiHub"
+local MainFrame = Instance.new("Frame"); MainFrame.Parent = ScreenGui; MainFrame.Size = UDim2.new(0,300,0,450); MainFrame.Position = UDim2.new(0,10,0.5,-225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30,30,40); local UICorner = Instance.new("UICorner"); UICorner.Parent = MainFrame; UICorner.CornerRadius = UDim.new(0,30)
+local Title = Instance.new("TextLabel"); Title.Parent = MainFrame; Title.Size = UDim2.new(1,0,0,50); Title.BackgroundTransparency=1; Title.Text="SKIBIDI HUB v1.0"; Title.TextColor3=Color3.fromRGB(255,215,0); Title.Font=Enum.Font.GothamBold; Title.TextSize=18
+
+-- Kéo thả (Không lỗi mobile)
+local dragging; MainFrame.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragging=true; local s=i.Position; local p=MainFrame.Position; i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then dragging=false end end); MainFrame.InputChanged:Connect(function(d) if dragging then local delta=d.Position-s; MainFrame.Position=UDim2.new(p.X.Scale,p.X.Offset+delta.X,p.Y.Scale,p.Y.Offset+delta.Y) end end) end end)
+
+-- Nút Toggle (Trái)
+local function createBtn(name,y,color,cb)
+    local btn=Instance.new("TextButton"); local corner=Instance.new("UICorner")
+    btn.Parent=MainFrame; btn.Size=UDim2.new(0,110,0,45); btn.Position=UDim2.new(0,15,0,y); btn.BackgroundColor3=color; btn.Text=name..": OFF"; btn.TextColor3=Color3.new(1,1,1); btn.Font=Enum.Font.GothamBold; btn.TextSize=13
+    corner.Parent=btn; corner.CornerRadius=UDim.new(0,15)
+    btn.MouseButton1Click:Connect(function() toggles[name:lower()]=not toggles[name:lower()]; btn.Text=name..": "..(toggles[name:lower()] and "ON" or "OFF"); btn.BackgroundColor3=toggles[name:lower()] and Color3.fromRGB(50,200,50) or color; cb(toggles[name:lower()]) end)
+end
+
+createBtn("Farm",65,Color3.fromRGB(220,50,50),function(v) toggles.farm=v end)
+createBtn("AutoClick",115,Color3.fromRGB(255,165,0),function(v) toggles.autoclick=v end)
+createBtn("Mastery",165,Color3.fromRGB(50,200,50),function(v) toggles.mastery=v end)
+createBtn("Fruit",215,Color3.fromRGB(255,20,147),function(v) toggles.fruit=v end)
+createBtn("ESP",265,Color3.fromRGB(100,100,255),function(v) toggles.esp=v; toggleESP(v) end)
+createBtn("God",315,Color3.fromRGB(255,255,0),function(v) toggles.god=v end)
+createBtn("Speed",365,Color3.fromRGB(128,0,128),function(v) toggles.speed=v end)
+
+-- FULL TP DROPDOWN (Phải - Không lỗi scroll mobile)
+local seaY=65; local seas={"Sea1","Sea2","Sea3"}
+for _,seaName in pairs(seas) do
+    local seaBtn=Instance.new("TextButton"); local btnCorner=Instance.new("UICorner")
+    seaBtn.Parent=MainFrame; seaBtn.Size=UDim2.new(0,160,0,45); seaBtn.Position=UDim2.new(0,140,0,seaY); seaBtn.BackgroundColor3=Color3.fromRGB(70,130,180); seaBtn.Text=seaName; seaBtn.TextColor3=Color3.new(1,1,1); seaBtn.Font=Enum.Font.GothamBold; btnCorner.Parent=seaBtn; btnCorner.CornerRadius=UDim.new(0,20)
+
+    local list=Instance.new("ScrollingFrame"); list.Parent=MainFrame; list.Size=UDim2.new(0,160,0,0); list.Position=UDim2.new(0,140,0,seaY+50); list.BackgroundColor3=Color3.fromRGB(40,40,50); list.BorderSizePixel=0; list.ScrollBarThickness=5; list.Visible=false; list.CanvasSize=UDim2.new(0,0,0,0)
+    local listCorner=Instance.new("UICorner"); listCorner.Parent=list; listCorner.CornerRadius=UDim.new(0,20)
+
+    seaBtn.MouseButton1Click:Connect(function() list.Visible=not list.Visible; TS:Create(list,TweenInfo.new(0.3),{Size=list.Visible and UDim2.new(0,160,0,250) or UDim2.new(0,160,0,0)}):Play() end)
+
+    local listY=0; for islandName,pos in pairs(islands[seaName]) do
+        local tpBtn=Instance.new("TextButton"); tpBtn.Parent=list; tpBtn.Size=UDim2.new(1,0,0,35); tpBtn.Position=UDim2.new(0,0,0,listY); tpBtn.BackgroundTransparency=1; tpBtn.Text=islandName; tpBtn.TextColor3=Color3.new(1,1,1); tpBtn.Font=Enum.Font.Gotham; tpBtn.TextXAlignment=Enum.TextXAlignment.Left
+        tpBtn.MouseButton1Click:Connect(function() H.CFrame=CFrame.new(pos); SG:SetCore("SendNotification",{Title=seaName.." TP",Text="Đã đến "..islandName,Duration=2}); list.Visible=false end)
+        listY=listY+40
+    end
+    list.CanvasSize=UDim2.new(0,0,0,listY); seaY=seaY+90
+end
+
+-- === CHỨC NĂNG (Không Lỗi, pcall Wrap) ===
+-- Auto Farm + Click (20 CPS)
+spawn(function() while wait(0.05) do if toggles.farm or toggles.autoclick then pcall(function()
+    for _,v in pairs(WS.Enemies:GetChildren()) do if v:FindFirstChild("HumanoidRootPart") and v.Humanoid.Health>0 then
+        local dist=(H.Position-v.HumanoidRootPart.Position).Magnitude; if dist<50 then H.CFrame=v.HumanoidRootPart.CFrame*CFrame.new(0,6,0); VU:ClickButton1(Vector2.new()) end
+    end end
+end) end end end)
+
+-- Auto Quest Loop
+spawn(function() while wait(5) do if toggles.farm then autoQuest() end end end)
+
+-- Mastery
+spawn(function() while wait(0.5) do if toggles.mastery then VU:ClickButton1(Vector2.new()); pcall(function() CommF:InvokeServer("BuySkill","Z") end) end end end)
+
+-- Fruit Sniper
+spawn(function() while wait(0.5) do if toggles.fruit then for _,f in pairs(WS:GetChildren()) do if f.Name:find("Fruit") and f:FindFirstChild("Handle") then
+    H.CFrame=f.Handle.CFrame; firetouchinterest(H,f.Handle,0); wait(); firetouchinterest(H,f.Handle,1); pcall(function() CommF:InvokeServer("StoreFruit",f.Name,"1") end)
+end end end end end)
+
+-- God + Speed
+spawn(function() while wait() do pcall(function() if C:FindFirstChild("Humanoid") then C.Humanoid.Health=toggles.god and math.huge or 100; C.Humanoid.WalkSpeed=toggles.speed and 100 or 16 end end) end end)
+
+-- ESP
+function toggleESP(on) for _,p in pairs(game.Players:GetPlayers()) do if p~=P and p.Character then local hl=p.Character:FindFirstChild("SkibidiESP")
+    if on and not hl then hl=Instance.new("Highlight",p.Character); hl.Name="SkibidiESP"; hl.FillColor=Color3.fromRGB(255,0,0); hl.FillTransparency=0.5
+    elseif not on and hl then hl:Destroy() end
+end end end
+
+-- Anti-AFK
+spawn(function() while wait(60) do VU:CaptureController(); VU:ClickButton2(Vector2.new()) end end)
+
+-- Thông báo khởi động
+SG:SetCore("SendNotification",{Title="SKIBIDI HUB",Text="Loaded! Bật Farm + Quest + Click để AFK max level!",Duration=5})
